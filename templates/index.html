@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="ja">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>神秘のポジティブタロット</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts -->
+    <link
+        href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;700&family=Zen+Kaku+Gothic+New:wght@400;700&display=swap"
+        rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Zen Kaku Gothic New', sans-serif;
+            background: linear-gradient(135deg, #0f172a 0%, #312e81 100%);
+            min-height: 100vh;
+            color: white;
+            overflow-x: hidden;
+        }
+
+        .mystic-font {
+            font-family: 'Cinzel', serif;
+        }
+
+        /* Glassmorphism Card */
+        .glass-panel {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+        }
+
+        /* Card Flip Animation */
+        .perspective-1000 {
+            perspective: 1000px;
+        }
+
+        .card-inner {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            text-align: center;
+            transition: transform 0.8s;
+            transform-style: preserve-3d;
+        }
+
+        .card-front,
+        .card-back {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            backface-visibility: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 1rem;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.3);
+        }
+
+        .card-front {
+            background: linear-gradient(45deg, #4c1d95, #2e1065);
+            border: 2px solid #a78bfa;
+            cursor: pointer;
+        }
+
+        .card-back {
+            background: linear-gradient(to bottom right, #fff, #f3e8ff);
+            color: #1e1b4b;
+            transform: rotateY(180deg);
+            flex-direction: column;
+            padding: 2rem;
+            border: 4px double #4c1d95;
+        }
+
+        .card-inner.flipped {
+            transform: rotateY(180deg);
+        }
+
+        /* Floating Animation for background elements */
+        @keyframes float {
+            0% {
+                transform: translateY(0px);
+            }
+
+            50% {
+                transform: translateY(-20px);
+            }
+
+            100% {
+                transform: translateY(0px);
+            }
+        }
+
+        .floating {
+            animation: float 6s ease-in-out infinite;
+        }
+
+        /* Button Glow */
+        .btn-glow {
+            transition: all 0.3s ease;
+        }
+
+        .btn-glow:hover {
+            box-shadow: 0 0 20px #a78bfa;
+            transform: scale(1.05);
+        }
+    </style>
+</head>
+
+<body class="flex flex-col items-center justify-center min-h-screen p-4">
+
+    <!-- Ambient Background Elements -->
+    <div
+        class="fixed top-20 left-20 w-32 h-32 bg-purple-600 rounded-full mix-blend-multiply filter blur-3xl opacity-20 floating">
+    </div>
+    <div class="fixed bottom-20 right-20 w-48 h-48 bg-indigo-600 rounded-full mix-blend-multiply filter blur-3xl opacity-20 floating"
+        style="animation-delay: 2s"></div>
+
+    <main class="z-10 w-full max-w-md flex flex-col items-center space-y-8">
+
+        <header class="text-center space-y-2">
+            <h1
+                class="mystic-font text-5xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-purple-200 to-pink-200 drop-shadow-lg">
+                FATE
+            </h1>
+            <p class="text-purple-200 text-sm tracking-widest opacity-80">POSITIVE TAROT READING</p>
+        </header>
+
+        <!-- Tarot Card Container -->
+        <div class="w-72 h-96 perspective-1000 group">
+            <div id="card" class="card-inner relative w-full h-full">
+                <!-- Card Front (Back design) -->
+                <div class="card-front flex flex-col justify-center items-center">
+                    <div class="w-56 h-80 border border-purple-400 opacity-50 absolute m-auto"></div>
+                    <div class="text-6xl text-purple-300 opacity-80">✦</div>
+                    <p class="mt-4 text-purple-200 font-serif tracking-widest text-xs">CLICK TO DRAW</p>
+                </div>
+
+                <!-- Card Back (Result) -->
+                <div class="card-back">
+                    <div class="w-full border-b border-purple-200 mb-4 pb-2">
+                        <h2 id="card-name" class="mystic-font text-2xl font-bold text-purple-900">Wait...</h2>
+                    </div>
+                    <p id="card-meaning" class="text-sm leading-relaxed text-gray-700 font-medium">
+                        心の準備ができたら、カードを引いてください。
+                    </p>
+                    <div class="mt-auto pt-4 text-purple-500 text-2xl">✨</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Controls -->
+        <div class="glass-panel p-6 rounded-2xl w-full text-center space-y-4">
+            <p class="text-sm text-gray-300">
+                迷いがあるなら、ここへ置いていきなさい。<br>
+                あなたには希望しか残されていません。
+            </p>
+            <button id="draw-btn"
+                class="btn-glow px-8 py-3 bg-gradient-to-r from-purple-600 to-indigo-600 rounded-full text-white font-bold tracking-wider shadow-lg">
+                運命を占う
+            </button>
+        </div>
+
+    </main>
+
+    <script>
+        const drawBtn = document.getElementById('draw-btn');
+        const card = document.getElementById('card');
+        const cardName = document.getElementById('card-name');
+        const cardMeaning = document.getElementById('card-meaning');
+
+        let isFlipped = false;
+
+        drawBtn.addEventListener('click', async () => {
+            // Reset if already flipped
+            if (isFlipped) {
+                card.classList.remove('flipped');
+                isFlipped = false;
+                drawBtn.textContent = "運命を占う";
+                // Wait for flip back
+                await new Promise(r => setTimeout(r, 400));
+            }
+
+            // Fetch new card
+            try {
+                drawBtn.disabled = true;
+                drawBtn.textContent = "お告げを受信中...";
+
+                const response = await fetch('/draw');
+                const data = await response.json();
+
+                // Update content while hidden
+                setTimeout(() => {
+                    cardName.textContent = data.name;
+                    cardMeaning.textContent = data.meaning;
+
+                    // Flip card
+                    card.classList.add('flipped');
+                    isFlipped = true;
+                    drawBtn.disabled = false;
+                    drawBtn.textContent = "もう一度引く";
+                }, 300); // Small delay to feel like processing
+
+            } catch (error) {
+                console.error('Error:', error);
+                alert("運命の通信が途絶えました...");
+                drawBtn.disabled = false;
+            }
+        });
+
+        // Also allow clicking the card itself to draw if not flipped
+        document.querySelector('.card-front').addEventListener('click', () => {
+            drawBtn.click();
+        });
+    </script>
+</body>
+
+</html>
